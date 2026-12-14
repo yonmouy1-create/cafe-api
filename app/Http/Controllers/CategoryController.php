@@ -7,12 +7,14 @@ use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        return Category::all();
+        return Category::orderBy('id')->get();
+    }
+
+    public function show(Category $category)
+    {
+        return $category;
     }
 
     public function store(Request $request)
@@ -25,27 +27,22 @@ class CategoryController extends Controller
         return response()->json(Category::create($data), 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function update(Request $request, Category $category)
     {
-        //
+        $data = $request->validate([
+            'name' => 'sometimes|string|max:100',
+            'description' => 'nullable|string|max:255',
+        ]);
+
+        $category->update($data);
+
+        return $category;
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function destroy(Category $category)
     {
-        //
-    }
+        $category->delete();
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return response()->json(['message' => 'Deleted']);
     }
 }
